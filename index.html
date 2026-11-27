@@ -39,8 +39,7 @@
 
         .auth-area { display: flex; align-items: center; gap: 10px; }
         .user-badge { background: rgba(157, 78, 221, 0.2); border: 1px solid var(--neon-purple); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; color: #e0aaff; }
-        
-        /* Google G Düyməsi */
+
         .btn-google {
             background: #ffffff; color: #1f2937; border: none; padding: 8px 15px;
             border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.9rem;
@@ -162,7 +161,6 @@
 
 <button class="fab-add" id="fabAddBtn" title="Yeni Elan Paylaş">+</button>
 
-<!-- 1. Yeni İstifadəçi Üçün İstifadəçi Adı Seçmə Modalı -->
 <div class="modal-overlay" id="usernameModal">
     <div class="modal">
         <h2>İstifadəçi Adı Seç</h2>
@@ -180,7 +178,6 @@
     </div>
 </div>
 
-<!-- 2. Yeni Elan Yerləşdirmə Modalı -->
 <div class="modal-overlay" id="addModal">
     <div class="modal">
         <button class="close-modal" data-close="addModal">&times;</button>
@@ -224,7 +221,6 @@
     </div>
 </div>
 
-<!-- 3. Elanı Yaxından İncələ Modalı -->
 <div class="modal-overlay" id="inspectModal">
     <div class="modal">
         <button class="close-modal" data-close="inspectModal">&times;</button>
@@ -244,7 +240,7 @@
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -261,6 +257,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
 
     let currentUser = null;
     let currentUsername = null;
@@ -281,26 +278,38 @@
         </button>
     `;
 
-    function loginWithGoogle() {
-        signInWithPopup(auth, googleProvider).catch(err => {
-            alert("Google giriş xətası: " + err.message);
-        });
+    getRedirectResult(auth).catch(err => {
+        alert("Giriş xətası (Redirect): " + err.message);
+    });
+
+    async function loginWithGoogle() {
+        try {
+            await signInWithPopup(auth, googleProvider);
+        } catch (err) {
+            if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
+                await signInWithRedirect(auth, googleProvider);
+            } else {
+                alert("Google giriş xətası: " + err.code + " — " + err.message);
+            }
+        }
     }
 
     document.getElementById('googleLoginBtn').onclick = loginWithGoogle;
 
-    // İstifadəçi vəziyyətini izlə
     onAuthStateChanged(auth, async (user) => {
         if (user) {
             currentUser = user;
-            const userDoc = await getDoc(doc(db, "users", user.uid));
-            if (userDoc.exists()) {
-                // Köhnə istifadəçidir — istifadəçi adı var
-                currentUsername = userDoc.data().username;
-                renderLoggedInHeader();
-                closeModal('usernameModal');
-            } else {
-                // Yeni istifadəçidir — istifadəçi adı seçməlidir
+            try {
+                const userDoc = await getDoc(doc(db, "users", user.uid));
+                if (userDoc.exists()) {
+                    currentUsername = userDoc.data().username;
+                    renderLoggedInHeader();
+                    closeModal('usernameModal');
+                } else {
+                    openModal('usernameModal');
+                }
+            } catch (dbErr) {
+                alert("Firestore xətası: " + dbErr.message);
                 openModal('usernameModal');
             }
         } else {
@@ -319,7 +328,6 @@
         document.getElementById('logoutBtn').onclick = () => signOut(auth);
     }
 
-    // Yeni istifadəçi üçün canlı istifadəçi adı yoxlanışı
     const usernameInput = document.getElementById('newUsernameInput');
     const saveUsernameBtn = document.getElementById('saveUsernameBtn');
 
@@ -341,22 +349,26 @@
         statusEl.innerText = 'Yoxlanılır...';
 
         usernameCheckTimer = setTimeout(async () => {
-            const snap = await getDoc(doc(db, "usernames", val));
-            if (snap.exists()) {
+            try {
+                const snap = await getDoc(doc(db, "usernames", val));
+                if (snap.exists()) {
+                    statusEl.className = 'status-msg err';
+                    statusEl.innerText = '❌ Bu istifadəçi adını kimsə götürüb, başqasını seç!';
+                    isUsernameValid = false;
+                    saveUsernameBtn.disabled = true;
+                } else {
+                    statusEl.className = 'status-msg ok';
+                    statusEl.innerText = '✅ Alınar, götür!';
+                    isUsernameValid = true;
+                    saveUsernameBtn.disabled = false;
+                }
+            } catch (e) {
                 statusEl.className = 'status-msg err';
-                statusEl.innerText = '❌ Bu istifadəçi adını kimsə götürüb, başqasını seç!';
-                isUsernameValid = false;
-                saveUsernameBtn.disabled = true;
-            } else {
-                statusEl.className = 'status-msg ok';
-                statusEl.innerText = '✅ Alınar, götür!';
-                isUsernameValid = true;
-                saveUsernameBtn.disabled = false;
+                statusEl.innerText = 'Baza xətası: ' + e.message;
             }
         }, 300);
     };
 
-    // Seçilən istifadəçi adını yadda saxla
     saveUsernameBtn.onclick = async () => {
         const val = usernameInput.value.trim().toLowerCase();
         if (!isUsernameValid || !currentUser || val.length < 3) return;
@@ -364,32 +376,37 @@
         saveUsernameBtn.disabled = true;
         saveUsernameBtn.innerText = 'Yoxlanılır...';
 
-        // Son bir dəfə təkrar yoxla ki, eyni anda kimsə götürməsin
-        const checkSnap = await getDoc(doc(db, "usernames", val));
-        if (checkSnap.exists()) {
-            document.getElementById('usernameStatus').className = 'status-msg err';
-            document.getElementById('usernameStatus').innerText = '❌ Bu istifadəçi adını kimsə götürüb, başqasını seç!';
+        try {
+            const checkSnap = await getDoc(doc(db, "usernames", val));
+            if (checkSnap.exists()) {
+                document.getElementById('usernameStatus').className = 'status-msg err';
+                document.getElementById('usernameStatus').innerText = '❌ Bu istifadəçi adını kimsə götürüb, başqasını seç!';
+                saveUsernameBtn.innerText = 'Təsdiqlə və Davam Et';
+                return;
+            }
+
+            await setDoc(doc(db, "usernames", val), { uid: currentUser.uid, createdAt: Date.now() });
+            await setDoc(doc(db, "users", currentUser.uid), { username: val, email: currentUser.email, createdAt: Date.now() });
+
+            currentUsername = val;
             saveUsernameBtn.innerText = 'Təsdiqlə və Davam Et';
-            return;
+            renderLoggedInHeader();
+            closeModal('usernameModal');
+        } catch (e) {
+            alert("Yadda saxlama xətası: " + e.message);
+            saveUsernameBtn.disabled = false;
+            saveUsernameBtn.innerText = 'Təsdiqlə və Davam Et';
         }
-
-        await setDoc(doc(db, "usernames", val), { uid: currentUser.uid, createdAt: Date.now() });
-        await setDoc(doc(db, "users", currentUser.uid), { username: val, email: currentUser.email, createdAt: Date.now() });
-
-        currentUsername = val;
-        saveUsernameBtn.innerText = 'Təsdiqlə və Davam Et';
-        renderLoggedInHeader();
-        closeModal('usernameModal');
     };
 
-    // Elanları canlı izlə
     const q = query(collection(db, "listings"), orderBy("createdAt", "desc"));
     onSnapshot(q, (snapshot) => {
         allListings = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
         renderListings();
+    }, (err) => {
+        document.getElementById('listingsGrid').innerHTML = `<p style="color:#f87171;">Elanlar yüklənmədi: ${err.message}</p>`;
     });
 
-    // + Düyməsi
     document.getElementById('fabAddBtn').onclick = () => {
         if (!currentUser) {
             loginWithGoogle();
@@ -402,7 +419,6 @@
         openModal('addModal');
     };
 
-    // Yeni Elan Paylaş
     document.getElementById('createElanBtn').onclick = async () => {
         const title = document.getElementById('elanTitle').value.trim();
         const category = document.getElementById('elanCategory').value;
@@ -446,7 +462,6 @@
         }
     };
 
-    // Kataloq seçimi
     document.querySelectorAll('.cat-btn').forEach(btn => {
         btn.onclick = () => {
             selectedCategory = btn.dataset.cat;
@@ -456,7 +471,6 @@
         };
     });
 
-    // Elanları göstər
     function renderListings() {
         const grid = document.getElementById('listingsGrid');
         const filtered = selectedCategory === 'Hamısı'
@@ -499,7 +513,6 @@
         });
     }
 
-    // Yaxından İncələ
     function inspectElan(elanId) {
         const item = allListings.find(x => x.elan_id.toLowerCase() === elanId.toLowerCase());
         if (!item) {
@@ -520,7 +533,6 @@
         openModal('inspectModal');
     }
 
-    // Yuxarıdan Elan ID ilə Get
     document.getElementById('btnSearchId').onclick = () => {
         const val = document.getElementById('searchElanId').value.trim();
         if (val) inspectElan(val);
