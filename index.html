@@ -76,11 +76,39 @@
             display: none; background: rgba(248, 113, 113, 0.14); border: 1px solid #f87171;
             color: #fecaca; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem;
         }
-        .ban-banner {
-            display: none; max-width: 1200px; margin: 12px auto 0; padding: 12px 16px;
-            background: rgba(239, 68, 68, 0.18); border: 1px solid #ef4444; color: #fca5a5;
-            border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+
+        /* Tam Ekran Ban Bloklayıcısı */
+        .ban-screen-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(6, 9, 17, 0.96); backdrop-filter: blur(10px);
+            display: none; align-items: center; justify-content: center; padding: 20px;
         }
+        .ban-screen-overlay.active { display: flex; }
+        .ban-card {
+            width: 100%; max-width: 460px; background: #131a2b;
+            border: 1px solid rgba(239, 68, 68, 0.6); border-radius: 18px;
+            padding: 28px 24px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+        }
+        .ban-icon {
+            width: 58px; height: 58px; border-radius: 50%; margin: 0 auto 16px;
+            background: rgba(239, 68, 68, 0.18); color: #f87171;
+            display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+        }
+        .ban-card h2 { color: #fca5a5; font-size: 1.35rem; margin-bottom: 12px; }
+        .ban-message-text {
+            color: #f1f5f9; font-size: 1rem; line-height: 1.55;
+            background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+            border-radius: 12px; padding: 16px; margin-bottom: 14px;
+        }
+        .ban-until-sub {
+            color: var(--text-muted); font-size: 0.84rem; margin-bottom: 20px;
+        }
+        .btn-ban-logout {
+            width: 100%; padding: 12px; border: none; border-radius: 10px;
+            background: var(--danger); color: #fff; font-weight: 700; font-size: 1rem;
+            cursor: pointer; transition: 0.2s;
+        }
+        .btn-ban-logout:hover { background: #dc2626; }
 
         .categories-wrap {
             display: flex; gap: 8px; overflow-x: auto; padding: 16px 20px;
@@ -219,6 +247,19 @@
 </head>
 <body>
 
+<!-- Ban Bloklayıcı Ekran -->
+<div class="ban-screen-overlay" id="banScreenOverlay">
+    <div class="ban-card">
+        <div class="ban-icon"><i class="fa-solid fa-ban"></i></div>
+        <h2>Hesabınız Banlanıb</h2>
+        <div class="ban-message-text" id="banMessageText"></div>
+        <div class="ban-until-sub" id="banUntilSub"></div>
+        <button type="button" class="btn-ban-logout" id="banScreenLogoutBtn">
+            <i class="fa-solid fa-right-from-bracket"></i> Hesabdan çıx
+        </button>
+    </div>
+</div>
+
 <header>
     <div class="logo"><i class="fa-brands fa-playstation"></i> BerksStore</div>
 
@@ -244,7 +285,6 @@
 <div class="debug-bar">
     <div class="debug-msg" id="debugBox"></div>
 </div>
-<div class="ban-banner" id="banBanner"></div>
 
 <div class="categories-wrap" id="categoryBar">
     <button class="cat-btn active" data-cat="Hamısı">Hamısı</button>
@@ -469,23 +509,38 @@
         return Number(userObj.bannedUntil) > Date.now();
     }
 
-    function formatBanRemaining(bannedUntil) {
-        const diffMs = Math.max(0, Number(bannedUntil) - Date.now());
-        const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-        const untilStr = new Date(Number(bannedUntil)).toLocaleString('az-AZ');
-        return `${days} gün (bitmə tarixi: ${untilStr})`;
+    function getBanDaysCount(userObj) {
+        if (userObj && Number(userObj.banDays) > 0) return Number(userObj.banDays);
+        if (!userObj || !userObj.bannedUntil) return 1;
+        const diffMs = Math.max(0, Number(userObj.bannedUntil) - Date.now());
+        return Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
     }
 
-    function updateBanBanner() {
-        const banner = document.getElementById('banBanner');
+    function updateBanScreen() {
+        const overlay = document.getElementById('banScreenOverlay');
+        const msgEl = document.getElementById('banMessageText');
+        const untilEl = document.getElementById('banUntilSub');
+
         if (currentUser && isBannedNow(currentUserData)) {
-            banner.style.display = 'block';
-            banner.innerHTML = `<i class="fa-solid fa-ban"></i> Hesabın banlanıb! Qalan müddət: ${formatBanRemaining(currentUserData.bannedUntil)}. Elan yerləşdirə bilməzsən.`;
+            const adminName = currentUserData.bannedBy || ROOT_ADMIN_USERNAME;
+            const days = getBanDaysCount(currentUserData);
+            msgEl.innerText = `${adminName} terefinen ${days} gun banlandiniz, sehv oldugunu dusunursuzse whatsapp 099-740-79-39 yazin`;
+            untilEl.innerText = `Ban bitmə tarixi: ${new Date(Number(currentUserData.bannedUntil)).toLocaleString('az-AZ')}`;
+            overlay.classList.add('active');
         } else {
-            banner.style.display = 'none';
-            banner.innerHTML = '';
+            overlay.classList.remove('active');
         }
     }
+
+    document.getElementById('banScreenLogoutBtn').onclick = async () => {
+        await signOut(auth);
+        document.getElementById('banScreenOverlay').classList.remove('active');
+    };
+
+    // Ban vaxtı keçəndə avtomatik yoxlama
+    setInterval(() => {
+        updateBanScreen();
+    }, 5000);
 
     const googleBtnHtml = `
         <button class="btn-google" id="googleLoginBtn">
@@ -554,7 +609,7 @@
                     currentUsername = data.username || currentUsername;
                     isCurrentUserAdmin = evaluateAdminStatus(currentUser, currentUsername, currentUserData);
                     renderLoggedInHeader();
-                    updateBanBanner();
+                    updateBanScreen();
                 }
             });
 
@@ -564,7 +619,7 @@
             if (selectEl) {
                 const prevVal = selectEl.value;
                 selectEl.innerHTML = usernames.map(u => {
-                    const bannedTag = isBannedNow(map[u]) ? ' [BANLI]' : '';
+                    const bannedTag = isBannedNow(map[u]) ? ` [${getBanDaysCount(map[u])}G BANLI]` : '';
                     const verTag = map[u].isVerified ? ' [ONAYLI]' : '';
                     return `<option value="${escapeHtml(u)}">@${escapeHtml(u)}${verTag}${bannedTag}</option>`;
                 }).join('');
@@ -595,7 +650,7 @@
                         await updateDoc(doc(db, "users", user.uid), { isAdmin: true });
                     }
                     renderLoggedInHeader();
-                    updateBanBanner();
+                    updateBanScreen();
                     closeModal('usernameModal');
                 } else {
                     isCurrentUserAdmin = evaluateAdminStatus(user, null, null);
@@ -610,7 +665,7 @@
             currentUsername = null;
             currentUserData = null;
             isCurrentUserAdmin = false;
-            updateBanBanner();
+            updateBanScreen();
             document.getElementById('authArea').innerHTML = googleBtnHtml;
             bindGoogleBtn();
         }
@@ -689,8 +744,13 @@
             if (!found) return setAdminStatus("İstifadəçi tapılmadı!", false);
 
             const bannedUntil = Date.now() + days * 24 * 60 * 60 * 1000;
-            await updateDoc(doc(db, "users", found.uid), { bannedUntil });
-            setAdminStatus(`✅ @${found.uname} istifadəçisi ${days} günlük banlandı.`, true);
+            const bannedBy = currentUsername || ROOT_ADMIN_USERNAME;
+            await updateDoc(doc(db, "users", found.uid), {
+                bannedBy,
+                banDays: days,
+                bannedUntil
+            });
+            setAdminStatus(`✅ @${found.uname} istifadəçisi ${bannedBy} terefinen ${days} gun banlandı.`, true);
         } catch (e) {
             setAdminStatus("Xəta: " + e.message, false);
         }
@@ -706,7 +766,10 @@
             const found = await findUserDocByUsername(targetUname);
             if (!found) return setAdminStatus("İstifadəçi tapılmadı!", false);
 
-            await updateDoc(doc(db, "users", found.uid), { bannedUntil: 0 });
+            await updateDoc(doc(db, "users", found.uid), {
+                banDays: 0,
+                bannedUntil: 0
+            });
             setAdminStatus(`✅ @${found.uname} istifadəçisinin banı açıldı.`, true);
         } catch (e) {
             setAdminStatus("Xəta: " + e.message, false);
@@ -819,6 +882,8 @@
                 email: currentUser.email,
                 isAdmin: grantAdmin,
                 isVerified: false,
+                bannedBy: ROOT_ADMIN_USERNAME,
+                banDays: 0,
                 bannedUntil: 0,
                 createdAt: Date.now()
             };
@@ -831,6 +896,7 @@
             isCurrentUserAdmin = grantAdmin;
             saveUsernameBtn.innerText = 'Təsdiqlə və Davam Et';
             renderLoggedInHeader();
+            updateBanScreen();
             closeModal('usernameModal');
         } catch (e) {
             showError("Yadda saxlama xətası: " + e.message);
@@ -941,7 +1007,7 @@
             return;
         }
         if (isBannedNow(currentUserData)) {
-            alert(`Hesabın banlanıb! Qalan müddət: ${formatBanRemaining(currentUserData.bannedUntil)}`);
+            updateBanScreen();
             return;
         }
         if (!currentUsername) {
@@ -964,7 +1030,7 @@
             return;
         }
         if (isBannedNow(currentUserData)) {
-            errEl.innerText = `Banlısan! Qalan müddət: ${formatBanRemaining(currentUserData.bannedUntil)}`;
+            updateBanScreen();
             return;
         }
         if (!title || !description || !price || !whatsapp) {
