@@ -50,6 +50,14 @@
         .btn-logout { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
         .btn-logout:hover { border-color: #f87171; color: #f87171; }
 
+        .debug-bar {
+            max-width: 1200px; margin: 12px auto 0; padding: 0 20px;
+        }
+        .debug-msg {
+            display: none; background: rgba(248, 113, 113, 0.14); border: 1px solid #f87171;
+            color: #fecaca; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem;
+        }
+
         .categories-wrap {
             display: flex; gap: 8px; overflow-x: auto; padding: 16px 20px;
             scrollbar-width: none; border-bottom: 1px solid var(--border);
@@ -141,6 +149,10 @@
         </button>
     </div>
 </header>
+
+<div class="debug-bar">
+    <div class="debug-msg" id="debugBox"></div>
+</div>
 
 <div class="categories-wrap" id="categoryBar">
     <button class="cat-btn active" data-cat="Hamısı">Hamısı</button>
@@ -243,6 +255,20 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
+    const debugBox = document.getElementById('debugBox');
+    function showError(msg) {
+        debugBox.style.display = 'block';
+        debugBox.innerText = msg;
+    }
+
+    window.addEventListener('error', (e) => {
+        showError("Skript xətası: " + e.message);
+    });
+
+    window.addEventListener('unhandledrejection', (e) => {
+        showError("Asinxron xəta: " + (e.reason?.message || e.reason));
+    });
+
     const firebaseConfig = {
         apiKey: "AIzaSyAAnJfbdAS1K_wtySkG7uTvSNSPd4TKnxk",
         authDomain: "berksstore-7f4b2.firebaseapp.com",
@@ -279,22 +305,35 @@
     `;
 
     getRedirectResult(auth).catch(err => {
-        alert("Giriş xətası (Redirect): " + err.message);
+        showError("Redirect xətası: " + err.code + " — " + err.message);
     });
 
     async function loginWithGoogle() {
+        debugBox.style.display = 'none';
+        if (window.location.protocol === 'file:') {
+            showError("Fayl birbaşa file:// ilə açılıb. Google girişi üçün Live Server (localhost / 127.0.0.1) və ya hostinq istifadə et.");
+            return;
+        }
         try {
             await signInWithPopup(auth, googleProvider);
         } catch (err) {
             if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
-                await signInWithRedirect(auth, googleProvider);
+                try {
+                    await signInWithRedirect(auth, googleProvider);
+                } catch (redirErr) {
+                    showError("Redirect giriş xətası: " + redirErr.code + " — " + redirErr.message);
+                }
             } else {
-                alert("Google giriş xətası: " + err.code + " — " + err.message);
+                showError("Google giriş xətası: " + err.code + " — " + err.message);
             }
         }
     }
 
-    document.getElementById('googleLoginBtn').onclick = loginWithGoogle;
+    function bindGoogleBtn() {
+        const btn = document.getElementById('googleLoginBtn');
+        if (btn) btn.addEventListener('click', loginWithGoogle);
+    }
+    bindGoogleBtn();
 
     onAuthStateChanged(auth, async (user) => {
         if (user) {
@@ -309,14 +348,14 @@
                     openModal('usernameModal');
                 }
             } catch (dbErr) {
-                alert("Firestore xətası: " + dbErr.message);
+                showError("Firestore xətası: " + dbErr.message);
                 openModal('usernameModal');
             }
         } else {
             currentUser = null;
             currentUsername = null;
             document.getElementById('authArea').innerHTML = googleBtnHtml;
-            document.getElementById('googleLoginBtn').onclick = loginWithGoogle;
+            bindGoogleBtn();
         }
     });
 
@@ -393,7 +432,7 @@
             renderLoggedInHeader();
             closeModal('usernameModal');
         } catch (e) {
-            alert("Yadda saxlama xətası: " + e.message);
+            showError("Yadda saxlama xətası: " + e.message);
             saveUsernameBtn.disabled = false;
             saveUsernameBtn.innerText = 'Təsdiqlə və Davam Et';
         }
