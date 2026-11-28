@@ -313,8 +313,8 @@
 
         <h3 class="sub-title">1. Ban Sistemi</h3>
         <div class="form-group">
-            <label>Banlanacaq istifadəçi adını seç</label>
-            <select id="banTargetSelect"></select>
+            <label>Banlanacaq istifadəçi adını seç və ya yaz</label>
+            <input type="text" id="banTargetInput" list="allUsernamesList" placeholder="məs: istifadeci_adi">
         </div>
         <div class="form-group">
             <label>Ban müddəti (gün)</label>
@@ -451,7 +451,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, where } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, where } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const MAX_IMAGES = 20;
     const ROOT_ADMIN_EMAIL = "berkayxrgbeta@gmail.com";
@@ -537,10 +537,9 @@
         document.getElementById('banScreenOverlay').classList.remove('active');
     };
 
-    // Ban vaxtı keçəndə avtomatik yoxlama
     setInterval(() => {
         updateBanScreen();
-    }, 5000);
+    }, 3000);
 
     const googleBtnHtml = `
         <button class="btn-google" id="googleLoginBtn">
@@ -593,14 +592,13 @@
     function subscribeToAllUsers() {
         onSnapshot(collection(db, "users"), (snap) => {
             const map = {};
-            const selectEl = document.getElementById('banTargetSelect');
             const datalistEl = document.getElementById('allUsernamesList');
             const usernames = [];
 
             snap.docs.forEach(d => {
                 const data = { uid: d.id, ...d.data() };
                 if (data.username) {
-                    const uname = String(data.username).toLowerCase();
+                    const uname = String(data.username).trim().toLowerCase();
                     map[uname] = data;
                     usernames.push(uname);
                 }
@@ -615,16 +613,6 @@
 
             allUsersMap = map;
             usernames.sort();
-
-            if (selectEl) {
-                const prevVal = selectEl.value;
-                selectEl.innerHTML = usernames.map(u => {
-                    const bannedTag = isBannedNow(map[u]) ? ` [${getBanDaysCount(map[u])}G BANLI]` : '';
-                    const verTag = map[u].isVerified ? ' [ONAYLI]' : '';
-                    return `<option value="${escapeHtml(u)}">@${escapeHtml(u)}${verTag}${bannedTag}</option>`;
-                }).join('');
-                if (prevVal && map[prevVal]) selectEl.value = prevVal;
-            }
 
             if (datalistEl) {
                 datalistEl.innerHTML = usernames.map(u => `<option value="${escapeHtml(u)}">`).join('');
@@ -647,7 +635,7 @@
                     currentUsername = currentUserData.username;
                     isCurrentUserAdmin = evaluateAdminStatus(user, currentUsername, currentUserData);
                     if (isCurrentUserAdmin && !currentUserData.isAdmin) {
-                        await updateDoc(doc(db, "users", user.uid), { isAdmin: true });
+                        await setDoc(doc(db, "users", user.uid), { isAdmin: true }, { merge: true });
                     }
                     renderLoggedInHeader();
                     updateBanScreen();
@@ -733,23 +721,25 @@
     // Admin: Banla
     document.getElementById('applyBanBtn').onclick = async () => {
         if (!isCurrentUserAdmin) return setAdminStatus("Yalnız admin bu əməliyyatı edə bilər!", false);
-        const targetUname = document.getElementById('banTargetSelect').value;
+        const targetUname = document.getElementById('banTargetInput').value;
         const days = Number(document.getElementById('banDaysInput').value);
 
-        if (!targetUname) return setAdminStatus("İstifadəçi seç!", false);
+        if (!targetUname.trim()) return setAdminStatus("İstifadəçi adını yaz!", false);
         if (!days || days < 1) return setAdminStatus("Ən azı 1 gün yaz!", false);
 
         try {
             const found = await findUserDocByUsername(targetUname);
-            if (!found) return setAdminStatus("İstifadəçi tapılmadı!", false);
+            if (!found) return setAdminStatus("İstifadəçi bazada tapılmadı!", false);
 
             const bannedUntil = Date.now() + days * 24 * 60 * 60 * 1000;
             const bannedBy = currentUsername || ROOT_ADMIN_USERNAME;
-            await updateDoc(doc(db, "users", found.uid), {
+            await setDoc(doc(db, "users", found.uid), {
+                username: found.uname,
                 bannedBy,
                 banDays: days,
                 bannedUntil
-            });
+            }, { merge: true });
+
             setAdminStatus(`✅ @${found.uname} istifadəçisi ${bannedBy} terefinen ${days} gun banlandı.`, true);
         } catch (e) {
             setAdminStatus("Xəta: " + e.message, false);
@@ -759,17 +749,18 @@
     // Admin: Banı aç
     document.getElementById('removeBanBtn').onclick = async () => {
         if (!isCurrentUserAdmin) return setAdminStatus("Yalnız admin bu əməliyyatı edə bilər!", false);
-        const targetUname = document.getElementById('banTargetSelect').value;
-        if (!targetUname) return setAdminStatus("İstifadəçi seç!", false);
+        const targetUname = document.getElementById('banTargetInput').value;
+        if (!targetUname.trim()) return setAdminStatus("İstifadəçi adını yaz!", false);
 
         try {
             const found = await findUserDocByUsername(targetUname);
-            if (!found) return setAdminStatus("İstifadəçi tapılmadı!", false);
+            if (!found) return setAdminStatus("İstifadəçi bazada tapılmadı!", false);
 
-            await updateDoc(doc(db, "users", found.uid), {
+            await setDoc(doc(db, "users", found.uid), {
                 banDays: 0,
                 bannedUntil: 0
-            });
+            }, { merge: true });
+
             setAdminStatus(`✅ @${found.uname} istifadəçisinin banı açıldı.`, true);
         } catch (e) {
             setAdminStatus("Xəta: " + e.message, false);
@@ -786,7 +777,7 @@
             const found = await findUserDocByUsername(raw);
             if (!found) return setAdminStatus("Bu istifadəçi adı bazada tapılmadı!", false);
 
-            await updateDoc(doc(db, "users", found.uid), { isVerified: verifiedState });
+            await setDoc(doc(db, "users", found.uid), { isVerified: verifiedState }, { merge: true });
             setAdminStatus(
                 verifiedState
                     ? `✅ @${found.uname} istifadəçisinə onaylı tik verildi (img/onay.png).`
@@ -811,7 +802,7 @@
             const found = await findUserDocByUsername(raw);
             if (!found) return setAdminStatus("Bu istifadəçi adı bazada tapılmadı!", false);
 
-            await updateDoc(doc(db, "users", found.uid), { isAdmin: true });
+            await setDoc(doc(db, "users", found.uid), { isAdmin: true }, { merge: true });
             setAdminStatus(`✅ @${found.uname} istifadəçisinə admin menyu hüququ verildi!`, true);
         } catch (e) {
             setAdminStatus("Xəta: " + e.message, false);
