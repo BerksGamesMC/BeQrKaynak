@@ -8,34 +8,40 @@
     <style>
         :root {
             --bg-dark: #090d16;
-            --card-bg: rgba(18, 25, 43, 0.85);
+            --card-bg: rgba(18, 25, 43, 0.88);
             --neon-blue: #00d2ff;
             --neon-purple: #9d4edd;
             --whatsapp: #25D366;
+            --danger: #ef4444;
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
             --border: rgba(255, 255, 255, 0.1);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background: var(--bg-dark); color: var(--text-main); min-height: 100vh; padding-bottom: 90px; background-image: radial-gradient(circle at top right, #16223f, #090d16 60%); }
+        body { background: var(--bg-dark); color: var(--text-main); min-height: 100vh; padding-bottom: 95px; background-image: radial-gradient(circle at top right, #16223f, #090d16 60%); }
 
         header {
             position: sticky; top: 0; z-index: 100;
-            background: rgba(9, 13, 22, 0.9); backdrop-filter: blur(12px);
+            background: rgba(9, 13, 22, 0.92); backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border);
             padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px;
             align-items: center; justify-content: space-between;
         }
         .logo { font-size: 1.5rem; font-weight: 800; background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; gap: 8px; }
 
-        .id-search-box { display: flex; gap: 6px; flex: 1; max-width: 340px; }
-        .id-search-box input {
-            width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
-            background: rgba(255,255,255,0.06); color: #fff; outline: none; font-size: 0.9rem;
+        .search-wrap {
+            display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px; max-width: 460px;
+            background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 10px; padding: 4px 10px;
         }
-        .id-search-box input:focus { border-color: var(--neon-blue); }
-        .btn-id { background: var(--neon-blue); color: #000; font-weight: 700; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+        .search-wrap i { color: var(--text-muted); font-size: 0.9rem; }
+        .search-wrap input {
+            width: 100%; padding: 6px 4px; border: none; background: transparent; color: #fff; outline: none; font-size: 0.9rem;
+        }
+        .btn-clear-search {
+            background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.85rem; padding: 2px 6px;
+        }
+        .btn-clear-search:hover { color: #fff; }
 
         .auth-area { display: flex; align-items: center; gap: 10px; }
         .user-badge { background: rgba(157, 78, 221, 0.2); border: 1px solid var(--neon-purple); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; color: #e0aaff; }
@@ -75,22 +81,36 @@
             transition: transform 0.2s, border-color 0.2s; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
         }
         .card:hover { transform: translateY(-4px); border-color: var(--neon-blue); }
+
+        .card-img-wrap { position: relative; margin-bottom: 12px; }
         .card-img {
-            width: 100%; height: 170px; object-fit: cover; border-radius: 10px;
-            margin-bottom: 12px; border: 1px solid var(--border); background: #0f172a;
+            width: 100%; height: 175px; object-fit: cover; border-radius: 10px;
+            border: 1px solid var(--border); background: #0f172a; display: block;
         }
+        .img-count-badge {
+            position: absolute; bottom: 8px; right: 8px;
+            background: rgba(9, 13, 22, 0.85); color: #fff; font-size: 0.75rem;
+            padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border);
+        }
+
         .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .cat-tag { font-size: 0.75rem; background: rgba(0, 210, 255, 0.15); color: var(--neon-blue); padding: 4px 10px; border-radius: 6px; font-weight: 600; }
         .elan-id-tag { font-size: 0.75rem; color: var(--text-muted); font-family: monospace; background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 5px; }
         .card h3 { font-size: 1.15rem; margin-bottom: 8px; color: #fff; }
         .card p { font-size: 0.88rem; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 14px; }
         .price { font-size: 1.3rem; font-weight: 800; color: #38bdf8; margin-bottom: 10px; }
-        .seller { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
+        .seller-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
+        .seller-link { color: #e0aaff; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 
-        .card-actions { display: flex; gap: 8px; }
+        .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .btn-inspect { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #fff; padding: 9px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
         .btn-inspect:hover { background: rgba(255,255,255,0.16); }
         .btn-wp { flex: 1; background: var(--whatsapp); color: #000; border: none; padding: 9px; border-radius: 8px; cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; font-size: 0.9rem; }
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5; padding: 9px 11px; border-radius: 8px; cursor: pointer; font-weight: 700; transition: 0.2s;
+        }
+        .btn-delete:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
 
         .fab-add {
             position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
@@ -103,13 +123,13 @@
         .fab-add:hover { transform: translateX(-50%) scale(1.08); }
 
         .modal-overlay {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px);
+            position: fixed; inset: 0; background: rgba(0,0,0,0.82); backdrop-filter: blur(6px);
             display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
         }
         .modal-overlay.active { display: flex; }
         .modal {
             background: #111827; border: 1px solid var(--border); border-radius: 16px;
-            width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+            width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
             padding: 24px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
         }
         .close-modal { position: absolute; top: 16px; right: 18px; background: none; border: none; color: var(--text-muted); font-size: 1.3rem; cursor: pointer; }
@@ -129,14 +149,32 @@
         }
         .upload-box:hover { border-color: var(--neon-blue); background: rgba(0, 210, 255, 0.06); }
         .upload-box span { display: block; font-size: 0.85rem; color: var(--text-muted); }
-        .preview-img {
-            display: none; width: 100%; max-height: 180px; object-fit: cover;
-            border-radius: 10px; margin-top: 10px; border: 1px solid var(--border);
+
+        .preview-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+            gap: 8px; margin-top: 10px;
         }
-        .inspect-img {
-            display: none; width: 100%; max-height: 240px; object-fit: cover;
-            border-radius: 12px; margin-bottom: 14px; border: 1px solid var(--border);
+        .preview-thumb-wrap { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); height: 74px; }
+        .preview-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .remove-thumb-btn {
+            position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
+            border-radius: 50%; border: none; background: rgba(0,0,0,0.75); color: #fff;
+            font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
         }
+
+        .gallery-box { display: none; margin-bottom: 14px; }
+        .gallery-main {
+            width: 100%; max-height: 250px; object-fit: cover; border-radius: 12px;
+            border: 1px solid var(--border); background: #0f172a; display: block;
+        }
+        .gallery-thumbs {
+            display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 4px;
+        }
+        .gallery-thumbs img {
+            width: 56px; height: 56px; object-fit: cover; border-radius: 8px;
+            border: 2px solid transparent; cursor: pointer; flex-shrink: 0; opacity: 0.7;
+        }
+        .gallery-thumbs img.active { border-color: var(--neon-blue); opacity: 1; }
 
         .btn-submit { width: 100%; padding: 12px; border: none; border-radius: 8px; background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple)); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 6px; }
         .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -151,9 +189,10 @@
 <header>
     <div class="logo"><i class="fa-brands fa-playstation"></i> BerksStore</div>
 
-    <div class="id-search-box">
-        <input type="text" id="searchElanId" placeholder="Elan ID yaz (məs: BS-4821)">
-        <button class="btn-id" id="btnSearchId">Get</button>
+    <div class="search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="globalSearchInput" placeholder="Axtarış: istifadəçi (@ad), PlayStation, disk, ID...">
+        <button class="btn-clear-search" id="clearSearchBtn" title="Təmizlə">&times;</button>
     </div>
 
     <div class="auth-area" id="authArea">
@@ -233,12 +272,13 @@
         </div>
 
         <div class="form-group">
-            <label>Elan Şəkli</label>
-            <label class="upload-box" for="elanImage">
-                <span><i class="fa-solid fa-image"></i> Şəkil seçmək üçün kliklə (JPG, PNG, WEBP)</span>
-                <input type="file" id="elanImage" accept="image/*" style="display:none;">
+            <label>Elan Şəkilləri (maksimum 20 şəkil)</label>
+            <label class="upload-box" for="elanImages">
+                <span><i class="fa-solid fa-images"></i> Şəkil seçmək üçün kliklə (maks 20 ədəd)</span>
+                <input type="file" id="elanImages" accept="image/*" multiple style="display:none;">
             </label>
-            <img id="elanImagePreview" class="preview-img" alt="Şəkil önizləməsi">
+            <div class="status-msg" id="imageCountInfo" style="color:var(--text-muted);">0 / 20 şəkil seçilib</div>
+            <div class="preview-grid" id="elanImagesPreview"></div>
         </div>
 
         <div class="form-group">
@@ -268,35 +308,42 @@
             <span class="cat-tag" id="insCat"></span>
             <span class="elan-id-tag" id="insId"></span>
         </div>
-        <img id="insImg" class="inspect-img" alt="Elan şəkli">
+
+        <div class="gallery-box" id="insGalleryBox">
+            <img id="insMainImg" class="gallery-main" alt="Elan şəkli">
+            <div class="gallery-thumbs" id="insThumbs"></div>
+        </div>
+
         <h2 id="insTitle" style="color:#fff; margin-bottom:8px;"></h2>
         <div class="price" id="insPrice"></div>
         <p style="font-size:0.85rem; color:#e0aaff; margin-bottom:12px;" id="insSeller"></p>
         <div style="background:rgba(255,255,255,0.04); padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:18px; line-height:1.5; font-size:0.95rem; white-space:pre-wrap;" id="insDesc"></div>
-        <a id="insWpLink" href="#" target="_blank" class="btn-wp" style="padding:12px; font-size:1rem;">
-            <i class="fa-brands fa-whatsapp"></i> WhatsApp ilə Elan Sahibinə Yaz
-        </a>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a id="insWpLink" href="#" target="_blank" class="btn-wp" style="flex:2; padding:12px; font-size:1rem;">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp ilə Yaz
+            </a>
+            <button id="insDeleteBtn" class="btn-delete" style="display:none; padding:12px 16px;">
+                <i class="fa-solid fa-trash"></i> Sil
+            </button>
+        </div>
     </div>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
+    const MAX_IMAGES = 20;
     const debugBox = document.getElementById('debugBox');
     function showError(msg) {
         debugBox.style.display = 'block';
         debugBox.innerText = msg;
     }
 
-    window.addEventListener('error', (e) => {
-        showError("Skript xətası: " + e.message);
-    });
-
-    window.addEventListener('unhandledrejection', (e) => {
-        showError("Asinxron xəta: " + (e.reason?.message || e.reason));
-    });
+    window.addEventListener('error', (e) => showError("Skript xətası: " + e.message));
+    window.addEventListener('unhandledrejection', (e) => showError("Asinxron xəta: " + (e.reason?.message || e.reason)));
 
     const firebaseConfig = {
         apiKey: "AIzaSyAAnJfbdAS1K_wtySkG7uTvSNSPd4TKnxk",
@@ -319,8 +366,9 @@
     let isUsernameValid = false;
     let allListings = [];
     let selectedCategory = 'Hamısı';
+    let searchQuery = '';
     let usernameCheckTimer = null;
-    let selectedImageBase64 = '';
+    let selectedImagesBase64 = [];
 
     const googleBtnHtml = `
         <button class="btn-google" id="googleLoginBtn">
@@ -334,9 +382,7 @@
         </button>
     `;
 
-    getRedirectResult(auth).catch(err => {
-        showError("Redirect xətası: " + err.code + " — " + err.message);
-    });
+    getRedirectResult(auth).catch(err => showError("Redirect xətası: " + err.code + " — " + err.message));
 
     async function loginWithGoogle() {
         debugBox.style.display = 'none';
@@ -387,6 +433,7 @@
             document.getElementById('authArea').innerHTML = googleBtnHtml;
             bindGoogleBtn();
         }
+        renderListings();
     });
 
     function renderLoggedInHeader() {
@@ -468,37 +515,97 @@
         }
     };
 
-    // Şəkil seçimi və sıxılması
-    const elanImageInput = document.getElementById('elanImage');
-    const elanImagePreview = document.getElementById('elanImagePreview');
+    // Maksimum 20 şəkil seçimi və sıxılması
+    const elanImagesInput = document.getElementById('elanImages');
+    const elanImagesPreview = document.getElementById('elanImagesPreview');
+    const imageCountInfo = document.getElementById('imageCountInfo');
 
-    elanImageInput.onchange = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const img = new Image();
-            img.onload = () => {
-                const maxWidth = 800;
-                const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.round(img.width * scale);
-                canvas.height = Math.round(img.height * scale);
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                selectedImageBase64 = canvas.toDataURL('image/jpeg', 0.72);
-                elanImagePreview.src = selectedImageBase64;
-                elanImagePreview.style.display = 'block';
+    function compressImageFile(file) {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 640;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', 0.65));
+                };
+                img.src = event.target.result;
             };
-            img.src = event.target.result;
-        };
-        reader.readAsDataURL(file);
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function renderImagePreviews() {
+        imageCountInfo.innerText = `${selectedImagesBase64.length} / ${MAX_IMAGES} şəkil seçilib`;
+        elanImagesPreview.innerHTML = selectedImagesBase64.map((src, idx) => `
+            <div class="preview-thumb-wrap">
+                <img src="${src}" alt="Şəkil ${idx + 1}">
+                <button type="button" class="remove-thumb-btn" data-idx="${idx}" title="Sil">&times;</button>
+            </div>
+        `).join('');
+
+        document.querySelectorAll('.remove-thumb-btn').forEach(btn => {
+            btn.onclick = () => {
+                const i = Number(btn.dataset.idx);
+                selectedImagesBase64.splice(i, 1);
+                renderImagePreviews();
+            };
+        });
+    }
+
+    elanImagesInput.onchange = async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+
+        const remaining = MAX_IMAGES - selectedImagesBase64.length;
+        if (remaining <= 0) {
+            alert(`Maksimum ${MAX_IMAGES} şəkil seçə bilərsən!`);
+            elanImagesInput.value = '';
+            return;
+        }
+
+        const toProcess = files.slice(0, remaining);
+        if (files.length > remaining) {
+            alert(`Yalnız ${MAX_IMAGES} şəkil seçilə bilər. İlk ${remaining} şəkil əlavə olundu.`);
+        }
+
+        for (const file of toProcess) {
+            const compressed = await compressImageFile(file);
+            selectedImagesBase64.push(compressed);
+        }
+
+        elanImagesInput.value = '';
+        renderImagePreviews();
     };
 
     const q = query(collection(db, "listings"), orderBy("createdAt", "desc"));
     onSnapshot(q, (snapshot) => {
-        allListings = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        allListings = snapshot.docs.map(d => {
+            const data = d.data();
+            let imgs = [];
+            if (Array.isArray(data.images)) {
+                imgs = data.images;
+            } else if (data.imageData) {
+                imgs = [data.imageData];
+            }
+            return { id: d.id, ...data, images: imgs };
+        });
         renderListings();
     }, (err) => {
         document.getElementById('listingsGrid').innerHTML = `<p style="color:#f87171;">Elanlar yüklənmədi: ${err.message}</p>`;
@@ -524,8 +631,18 @@
         let whatsapp = document.getElementById('elanWhatsapp').value.replace(/\D/g, '');
         const errEl = document.getElementById('addError');
 
+        if (!currentUser) {
+            errEl.innerText = 'Əvvəlcə Google ilə giriş et!';
+            return;
+        }
+
         if (!title || !description || !price || !whatsapp) {
             errEl.innerText = 'Bütün xanaları doldurun!';
+            return;
+        }
+
+        if (selectedImagesBase64.length > MAX_IMAGES) {
+            errEl.innerText = `Maksimum ${MAX_IMAGES} şəkil seçilə bilər!`;
             return;
         }
 
@@ -545,7 +662,7 @@
                 description,
                 price: Number(price),
                 whatsapp,
-                imageData: selectedImageBase64 || '',
+                images: selectedImagesBase64,
                 createdAt: Date.now()
             });
 
@@ -553,10 +670,8 @@
             document.getElementById('elanDesc').value = '';
             document.getElementById('elanPrice').value = '';
             document.getElementById('elanWhatsapp').value = '';
-            elanImageInput.value = '';
-            selectedImageBase64 = '';
-            elanImagePreview.src = '';
-            elanImagePreview.style.display = 'none';
+            selectedImagesBase64 = [];
+            renderImagePreviews();
             errEl.innerText = '';
             closeModal('addModal');
         } catch (e) {
@@ -564,6 +679,51 @@
         }
     };
 
+    // Elan sahibini yoxlayaraq silmə funksiyası
+    async function deleteOwnListing(docId) {
+        if (!currentUser) {
+            alert('Silmək üçün əvvəlcə giriş etməlisən!');
+            return;
+        }
+
+        const docRef = doc(db, "listings", docId);
+        const snap = await getDoc(docRef);
+
+        if (!snap.exists()) {
+            alert('Elan artıq silinib və ya tapılmadı.');
+            return;
+        }
+
+        // Sahiblik yoxlanışı: yalnız elanı paylaşan UID silə bilər
+        if (snap.data().userId !== currentUser.uid) {
+            alert('Bu elan sənə aid deyil — yalnız öz elanını silə bilərsən!');
+            return;
+        }
+
+        if (!confirm('Bu elanı silmək istədiyinə əminsən?')) return;
+
+        try {
+            await deleteDoc(docRef);
+            closeModal('inspectModal');
+        } catch (e) {
+            alert('Silinmə xətası: ' + e.message);
+        }
+    }
+
+    // Axtarış motoru
+    const searchInput = document.getElementById('globalSearchInput');
+    searchInput.oninput = () => {
+        searchQuery = searchInput.value.trim().toLowerCase().replace(/^@/, '');
+        renderListings();
+    };
+
+    document.getElementById('clearSearchBtn').onclick = () => {
+        searchInput.value = '';
+        searchQuery = '';
+        renderListings();
+    };
+
+    // Kataloq seçimi
     document.querySelectorAll('.cat-btn').forEach(btn => {
         btn.onclick = () => {
             selectedCategory = btn.dataset.cat;
@@ -575,26 +735,49 @@
 
     function renderListings() {
         const grid = document.getElementById('listingsGrid');
-        const filtered = selectedCategory === 'Hamısı'
-            ? allListings
-            : allListings.filter(item => item.category === selectedCategory);
+        const filtered = allListings.filter(item => {
+            const catMatch = selectedCategory === 'Hamısı' || item.category === selectedCategory;
+            if (!catMatch) return false;
+            if (!searchQuery) return true;
+
+            const haystack = [
+                item.title,
+                item.description,
+                item.category,
+                item.username,
+                item.elan_id,
+                String(item.price)
+            ].join(' ').toLowerCase();
+
+            return haystack.includes(searchQuery);
+        });
 
         if (filtered.length === 0) {
-            grid.innerHTML = `<p style="color: var(--text-muted); grid-column: 1/-1; text-align:center; padding: 40px 0;">Bu kataloqda hələ elan yoxdur.</p>`;
+            grid.innerHTML = `<p style="color: var(--text-muted); grid-column: 1/-1; text-align:center; padding: 40px 0;">Axtarışa və ya kataloqa uyğun elan tapılmadı.</p>`;
             return;
         }
 
         grid.innerHTML = filtered.map(item => {
             const wpMsg = encodeURIComponent(`Salam! BerksStore-da "${item.title}" (Elan ID: ${item.elan_id}) elanınızla maraqlanıram.`);
             const wpUrl = `https://wa.me/${item.whatsapp}?text=${wpMsg}`;
-            const imgHtml = item.imageData
-                ? `<img src="${item.imageData}" alt="${escapeHtml(item.title)}" class="card-img">`
+            const firstImg = item.images && item.images.length > 0 ? item.images[0] : '';
+            const countBadge = item.images && item.images.length > 1
+                ? `<span class="img-count-badge"><i class="fa-solid fa-images"></i> ${item.images.length}</span>`
+                : '';
+
+            const imgBlock = firstImg
+                ? `<div class="card-img-wrap"><img src="${firstImg}" alt="${escapeHtml(item.title)}" class="card-img">${countBadge}</div>`
+                : '';
+
+            const isOwner = currentUser && item.userId === currentUser.uid;
+            const deleteBtnHtml = isOwner
+                ? `<button class="btn-delete" data-del="${escapeHtml(item.id)}" title="Elanı Sil"><i class="fa-solid fa-trash"></i></button>`
                 : '';
 
             return `
                 <div class="card">
                     <div>
-                        ${imgHtml}
+                        ${imgBlock}
                         <div class="card-top">
                             <span class="cat-tag">${escapeHtml(item.category)}</span>
                             <span class="elan-id-tag">ID: ${escapeHtml(item.elan_id)}</span>
@@ -604,10 +787,13 @@
                     </div>
                     <div>
                         <div class="price">${item.price} ₼</div>
-                        <div class="seller"><i class="fa-solid fa-store"></i> Satıcı: @${escapeHtml(item.username)}</div>
+                        <div class="seller-row">
+                            <span><i class="fa-solid fa-store"></i> Satıcı: <span class="seller-link" data-seller="${escapeHtml(item.username)}">@${escapeHtml(item.username)}</span></span>
+                        </div>
                         <div class="card-actions">
                             <button class="btn-inspect" data-elan="${escapeHtml(item.elan_id)}"><i class="fa-solid fa-eye"></i> İncələ</button>
                             <a href="${wpUrl}" target="_blank" class="btn-wp"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                            ${deleteBtnHtml}
                         </div>
                     </div>
                 </div>
@@ -616,6 +802,18 @@
 
         document.querySelectorAll('.btn-inspect').forEach(btn => {
             btn.onclick = () => inspectElan(btn.dataset.elan);
+        });
+
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.onclick = () => deleteOwnListing(btn.dataset.del);
+        });
+
+        document.querySelectorAll('.seller-link').forEach(el => {
+            el.onclick = () => {
+                searchInput.value = el.dataset.seller;
+                searchQuery = el.dataset.seller.toLowerCase();
+                renderListings();
+            };
         });
     }
 
@@ -626,13 +824,28 @@
             return;
         }
 
-        const insImg = document.getElementById('insImg');
-        if (item.imageData) {
-            insImg.src = item.imageData;
-            insImg.style.display = 'block';
+        const galleryBox = document.getElementById('insGalleryBox');
+        const mainImg = document.getElementById('insMainImg');
+        const thumbsEl = document.getElementById('insThumbs');
+
+        if (item.images && item.images.length > 0) {
+            galleryBox.style.display = 'block';
+            mainImg.src = item.images[0];
+            thumbsEl.innerHTML = item.images.map((src, idx) => `
+                <img src="${src}" class="${idx === 0 ? 'active' : ''}" data-idx="${idx}" alt="Şəkil ${idx + 1}">
+            `).join('');
+
+            thumbsEl.querySelectorAll('img').forEach(t => {
+                t.onclick = () => {
+                    mainImg.src = item.images[Number(t.dataset.idx)];
+                    thumbsEl.querySelectorAll('img').forEach(x => x.classList.remove('active'));
+                    t.classList.add('active');
+                };
+            });
         } else {
-            insImg.src = '';
-            insImg.style.display = 'none';
+            galleryBox.style.display = 'none';
+            mainImg.src = '';
+            thumbsEl.innerHTML = '';
         }
 
         document.getElementById('insCat').innerText = item.category;
@@ -645,13 +858,17 @@
         const wpMsg = encodeURIComponent(`Salam! BerksStore-da "${item.title}" (Elan ID: ${item.elan_id}) elanınızla maraqlanıram.`);
         document.getElementById('insWpLink').href = `https://wa.me/${item.whatsapp}?text=${wpMsg}`;
 
+        const insDelBtn = document.getElementById('insDeleteBtn');
+        if (currentUser && item.userId === currentUser.uid) {
+            insDelBtn.style.display = 'inline-flex';
+            insDelBtn.onclick = () => deleteOwnListing(item.id);
+        } else {
+            insDelBtn.style.display = 'none';
+            insDelBtn.onclick = null;
+        }
+
         openModal('inspectModal');
     }
-
-    document.getElementById('btnSearchId').onclick = () => {
-        const val = document.getElementById('searchElanId').value.trim();
-        if (val) inspectElan(val);
-    };
 
     function openModal(id) { document.getElementById(id).classList.add('active'); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
