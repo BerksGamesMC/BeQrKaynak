@@ -13,6 +13,7 @@
             --neon-purple: #9d4edd;
             --whatsapp: #25D366;
             --danger: #ef4444;
+            --warning: #f59e0b;
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
             --border: rgba(255, 255, 255, 0.1);
@@ -31,7 +32,7 @@
         .logo { font-size: 1.5rem; font-weight: 800; background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; gap: 8px; }
 
         .search-wrap {
-            display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px; max-width: 460px;
+            display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px; max-width: 440px;
             background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 10px; padding: 4px 10px;
         }
         .search-wrap i { color: var(--text-muted); font-size: 0.9rem; }
@@ -43,8 +44,18 @@
         }
         .btn-clear-search:hover { color: #fff; }
 
-        .auth-area { display: flex; align-items: center; gap: 10px; }
-        .user-badge { background: rgba(157, 78, 221, 0.2); border: 1px solid var(--neon-purple); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; color: #e0aaff; }
+        .auth-area { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .user-badge {
+            background: rgba(157, 78, 221, 0.2); border: 1px solid var(--neon-purple);
+            padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; color: #e0aaff;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-admin {
+            background: linear-gradient(90deg, #f59e0b, #ef4444); color: #fff; border: none;
+            padding: 7px 13px; border-radius: 9px; cursor: pointer; font-weight: 700; font-size: 0.85rem;
+            display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+        }
+        .btn-admin:hover { opacity: 0.92; }
 
         .btn-google {
             background: #ffffff; color: #1f2937; border: none; padding: 8px 15px;
@@ -56,10 +67,19 @@
         .btn-logout { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
         .btn-logout:hover { border-color: #f87171; color: #f87171; }
 
+        .verified-icon {
+            width: 16px; height: 16px; object-fit: contain; vertical-align: middle; display: inline-block;
+        }
+
         .debug-bar { max-width: 1200px; margin: 12px auto 0; padding: 0 20px; }
         .debug-msg {
             display: none; background: rgba(248, 113, 113, 0.14); border: 1px solid #f87171;
             color: #fecaca; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem;
+        }
+        .ban-banner {
+            display: none; max-width: 1200px; margin: 12px auto 0; padding: 12px 16px;
+            background: rgba(239, 68, 68, 0.18); border: 1px solid #ef4444; color: #fca5a5;
+            border-radius: 12px; font-size: 0.9rem; font-weight: 600;
         }
 
         .categories-wrap {
@@ -99,8 +119,8 @@
         .card h3 { font-size: 1.15rem; margin-bottom: 8px; color: #fff; }
         .card p { font-size: 0.88rem; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 14px; }
         .price { font-size: 1.3rem; font-weight: 800; color: #38bdf8; margin-bottom: 10px; }
-        .seller-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
-        .seller-link { color: #e0aaff; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+        .seller-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; }
+        .seller-link { color: #e0aaff; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; gap: 4px; }
 
         .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .btn-inspect { flex: 1; background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #fff; padding: 9px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
@@ -129,18 +149,31 @@
         .modal-overlay.active { display: flex; }
         .modal {
             background: #111827; border: 1px solid var(--border); border-radius: 16px;
-            width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+            width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
             padding: 24px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
         }
         .close-modal { position: absolute; top: 16px; right: 18px; background: none; border: none; color: var(--text-muted); font-size: 1.3rem; cursor: pointer; }
         .modal h2 { margin-bottom: 14px; font-size: 1.3rem; color: var(--neon-blue); }
-        .form-group { margin-bottom: 14px; }
+        .modal h3.sub-title { font-size: 1rem; color: #f8fafc; margin: 16px 0 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+        .form-group { margin-bottom: 12px; }
         .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
         .form-group input, .form-group select, .form-group textarea {
             width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
             background: #1f2937; color: #fff; outline: none; font-size: 0.95rem;
         }
         .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--neon-blue); }
+
+        .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-action-sm {
+            flex: 1; padding: 9px 12px; border: none; border-radius: 8px; cursor: pointer;
+            font-weight: 700; font-size: 0.85rem; color: #fff;
+        }
+        .btn-ban { background: var(--danger); }
+        .btn-unban { background: #10b981; color: #000; }
+        .btn-verify { background: var(--neon-blue); color: #000; }
+        .btn-unverify { background: #475569; }
+        .btn-grant-admin { background: var(--neon-purple); }
 
         .upload-box {
             border: 1.5px dashed rgba(0, 210, 255, 0.45); border-radius: 10px;
@@ -211,6 +244,7 @@
 <div class="debug-bar">
     <div class="debug-msg" id="debugBox"></div>
 </div>
+<div class="ban-banner" id="banBanner"></div>
 
 <div class="categories-wrap" id="categoryBar">
     <button class="cat-btn active" data-cat="Hamısı">Hamısı</button>
@@ -230,6 +264,50 @@
 </div>
 
 <button class="fab-add" id="fabAddBtn" title="Yeni Elan Paylaş">+</button>
+
+<!-- Admin Menyusu Modalı -->
+<div class="modal-overlay" id="adminModal">
+    <div class="modal">
+        <button class="close-modal" data-close="adminModal">&times;</button>
+        <h2><i class="fa-solid fa-shield-halved"></i> Admin Menyusu</h2>
+
+        <h3 class="sub-title">1. Ban Sistemi</h3>
+        <div class="form-group">
+            <label>Banlanacaq istifadəçi adını seç</label>
+            <select id="banTargetSelect"></select>
+        </div>
+        <div class="form-group">
+            <label>Ban müddəti (gün)</label>
+            <input type="number" id="banDaysInput" min="1" max="3650" value="7" placeholder="məs: 7">
+        </div>
+        <div class="btn-row">
+            <button type="button" class="btn-action-sm btn-ban" id="applyBanBtn"><i class="fa-solid fa-ban"></i> Banla</button>
+            <button type="button" class="btn-action-sm btn-unban" id="removeBanBtn"><i class="fa-solid fa-unlock"></i> Banı Aç</button>
+        </div>
+
+        <h3 class="sub-title">2. Onaylı Tik (img/onay.png)</h3>
+        <div class="form-group">
+            <label>İstifadəçi adı yaz</label>
+            <input type="text" id="verifyUsernameInput" list="allUsernamesList" placeholder="məs: berks_gamer">
+        </div>
+        <div class="btn-row">
+            <button type="button" class="btn-action-sm btn-verify" id="giveVerifyBtn"><i class="fa-solid fa-circle-check"></i> Onay Tik Ver</button>
+            <button type="button" class="btn-action-sm btn-unverify" id="removeVerifyBtn"><i class="fa-solid fa-circle-xmark"></i> Onay Tik Götür</button>
+        </div>
+
+        <h3 class="sub-title">3. Admin Hüququ Ver</h3>
+        <div class="form-group">
+            <label>Admin menyu veriləcək istifadəçi adı</label>
+            <input type="text" id="grantAdminUsernameInput" list="allUsernamesList" placeholder="məs: yeni_admin">
+        </div>
+        <div class="btn-row">
+            <button type="button" class="btn-action-sm btn-grant-admin" id="grantAdminBtn"><i class="fa-solid fa-user-shield"></i> Admin Menyu Ver</button>
+        </div>
+
+        <datalist id="allUsernamesList"></datalist>
+        <div class="status-msg" id="adminStatusMsg"></div>
+    </div>
+</div>
 
 <div class="modal-overlay" id="usernameModal">
     <div class="modal">
@@ -316,7 +394,7 @@
 
         <h2 id="insTitle" style="color:#fff; margin-bottom:8px;"></h2>
         <div class="price" id="insPrice"></div>
-        <p style="font-size:0.85rem; color:#e0aaff; margin-bottom:12px;" id="insSeller"></p>
+        <p style="font-size:0.88rem; color:#e0aaff; margin-bottom:12px;" id="insSeller"></p>
         <div style="background:rgba(255,255,255,0.04); padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:18px; line-height:1.5; font-size:0.95rem; white-space:pre-wrap;" id="insDesc"></div>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -333,9 +411,12 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, where } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const MAX_IMAGES = 20;
+    const ROOT_ADMIN_EMAIL = "berkayxrgbeta@gmail.com";
+    const ROOT_ADMIN_USERNAME = "berksstation";
+
     const debugBox = document.getElementById('debugBox');
     function showError(msg) {
         debugBox.style.display = 'block';
@@ -363,12 +444,48 @@
 
     let currentUser = null;
     let currentUsername = null;
+    let currentUserData = null;
+    let isCurrentUserAdmin = false;
     let isUsernameValid = false;
     let allListings = [];
+    let allUsersMap = {}; // username -> userDocData
     let selectedCategory = 'Hamısı';
     let searchQuery = '';
     let usernameCheckTimer = null;
     let selectedImagesBase64 = [];
+
+    const fallbackTickSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#00d2ff"><circle cx="12" cy="12" r="10"/><path fill="#090d16" d="M10.2 16.2l-3.4-3.4 1.4-1.4 2 2 5.4-5.4 1.4 1.4z"/></svg>'
+    );
+
+    function verifiedBadgeHtml(username) {
+        const u = allUsersMap[String(username || '').toLowerCase()];
+        if (!u || !u.isVerified) return '';
+        return `<img src="img/onay.png" alt="Onaylı" class="verified-icon" onerror="this.onerror=null;this.src='${fallbackTickSvg}';">`;
+    }
+
+    function isBannedNow(userObj) {
+        if (!userObj || !userObj.bannedUntil) return false;
+        return Number(userObj.bannedUntil) > Date.now();
+    }
+
+    function formatBanRemaining(bannedUntil) {
+        const diffMs = Math.max(0, Number(bannedUntil) - Date.now());
+        const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+        const untilStr = new Date(Number(bannedUntil)).toLocaleString('az-AZ');
+        return `${days} gün (bitmə tarixi: ${untilStr})`;
+    }
+
+    function updateBanBanner() {
+        const banner = document.getElementById('banBanner');
+        if (currentUser && isBannedNow(currentUserData)) {
+            banner.style.display = 'block';
+            banner.innerHTML = `<i class="fa-solid fa-ban"></i> Hesabın banlanıb! Qalan müddət: ${formatBanRemaining(currentUserData.bannedUntil)}. Elan yerləşdirə bilməzsən.`;
+        } else {
+            banner.style.display = 'none';
+            banner.innerHTML = '';
+        }
+    }
 
     const googleBtnHtml = `
         <button class="btn-google" id="googleLoginBtn">
@@ -411,16 +528,77 @@
     }
     bindGoogleBtn();
 
+    function evaluateAdminStatus(user, username, userDocObj) {
+        const emailMatch = user && String(user.email || '').toLowerCase() === ROOT_ADMIN_EMAIL;
+        const rootNameMatch = String(username || '').toLowerCase() === ROOT_ADMIN_USERNAME;
+        const dbAdminFlag = Boolean(userDocObj && userDocObj.isAdmin === true);
+        return Boolean(emailMatch || rootNameMatch || dbAdminFlag);
+    }
+
+    function subscribeToAllUsers() {
+        onSnapshot(collection(db, "users"), (snap) => {
+            const map = {};
+            const selectEl = document.getElementById('banTargetSelect');
+            const datalistEl = document.getElementById('allUsernamesList');
+            const usernames = [];
+
+            snap.docs.forEach(d => {
+                const data = { uid: d.id, ...d.data() };
+                if (data.username) {
+                    const uname = String(data.username).toLowerCase();
+                    map[uname] = data;
+                    usernames.push(uname);
+                }
+                if (currentUser && d.id === currentUser.uid) {
+                    currentUserData = data;
+                    currentUsername = data.username || currentUsername;
+                    isCurrentUserAdmin = evaluateAdminStatus(currentUser, currentUsername, currentUserData);
+                    renderLoggedInHeader();
+                    updateBanBanner();
+                }
+            });
+
+            allUsersMap = map;
+            usernames.sort();
+
+            if (selectEl) {
+                const prevVal = selectEl.value;
+                selectEl.innerHTML = usernames.map(u => {
+                    const bannedTag = isBannedNow(map[u]) ? ' [BANLI]' : '';
+                    const verTag = map[u].isVerified ? ' [ONAYLI]' : '';
+                    return `<option value="${escapeHtml(u)}">@${escapeHtml(u)}${verTag}${bannedTag}</option>`;
+                }).join('');
+                if (prevVal && map[prevVal]) selectEl.value = prevVal;
+            }
+
+            if (datalistEl) {
+                datalistEl.innerHTML = usernames.map(u => `<option value="${escapeHtml(u)}">`).join('');
+            }
+
+            renderListings();
+        }, (err) => {
+            showError("İstifadəçi siyahısı yüklənmədi: " + err.message);
+        });
+    }
+    subscribeToAllUsers();
+
     onAuthStateChanged(auth, async (user) => {
         if (user) {
             currentUser = user;
             try {
                 const userDoc = await getDoc(doc(db, "users", user.uid));
                 if (userDoc.exists()) {
-                    currentUsername = userDoc.data().username;
+                    currentUserData = userDoc.data();
+                    currentUsername = currentUserData.username;
+                    isCurrentUserAdmin = evaluateAdminStatus(user, currentUsername, currentUserData);
+                    if (isCurrentUserAdmin && !currentUserData.isAdmin) {
+                        await updateDoc(doc(db, "users", user.uid), { isAdmin: true });
+                    }
                     renderLoggedInHeader();
+                    updateBanBanner();
                     closeModal('usernameModal');
                 } else {
+                    isCurrentUserAdmin = evaluateAdminStatus(user, null, null);
                     openModal('usernameModal');
                 }
             } catch (dbErr) {
@@ -430,6 +608,9 @@
         } else {
             currentUser = null;
             currentUsername = null;
+            currentUserData = null;
+            isCurrentUserAdmin = false;
+            updateBanBanner();
             document.getElementById('authArea').innerHTML = googleBtnHtml;
             bindGoogleBtn();
         }
@@ -437,13 +618,144 @@
     });
 
     function renderLoggedInHeader() {
+        const adminBtnHtml = isCurrentUserAdmin
+            ? `<button class="btn-admin" id="openAdminMenuBtn"><i class="fa-solid fa-shield-halved"></i> Admin</button>`
+            : '';
+
         document.getElementById('authArea').innerHTML = `
-            <span class="user-badge"><i class="fa-solid fa-user"></i> @${escapeHtml(currentUsername)}</span>
+            ${adminBtnHtml}
+            <span class="user-badge">
+                <i class="fa-solid fa-user"></i> @${escapeHtml(currentUsername)}
+                ${verifiedBadgeHtml(currentUsername)}
+            </span>
             <button class="btn-logout" id="logoutBtn">Çıxış</button>
         `;
+
         document.getElementById('logoutBtn').onclick = () => signOut(auth);
+        const openAdminBtn = document.getElementById('openAdminMenuBtn');
+        if (openAdminBtn) {
+            openAdminBtn.onclick = () => {
+                if (!isCurrentUserAdmin) {
+                    alert("Admin menyuya giriş icazəniz yoxdur!");
+                    return;
+                }
+                document.getElementById('adminStatusMsg').innerText = '';
+                openModal('adminModal');
+            };
+        }
     }
 
+    async function findUserDocByUsername(rawUsername) {
+        const uname = String(rawUsername || '').trim().toLowerCase().replace(/^@/, '');
+        if (!uname) return null;
+
+        if (allUsersMap[uname] && allUsersMap[uname].uid) {
+            return { uname, uid: allUsersMap[uname].uid, data: allUsersMap[uname] };
+        }
+
+        const unameSnap = await getDoc(doc(db, "usernames", uname));
+        if (unameSnap.exists() && unameSnap.data().uid) {
+            const uid = unameSnap.data().uid;
+            const userSnap = await getDoc(doc(db, "users", uid));
+            return { uname, uid, data: userSnap.exists() ? userSnap.data() : {} };
+        }
+
+        const qUsers = query(collection(db, "users"), where("username", "==", uname));
+        const qs = await getDocs(qUsers);
+        if (!qs.empty) {
+            const first = qs.docs[0];
+            return { uname, uid: first.id, data: first.data() };
+        }
+        return null;
+    }
+
+    function setAdminStatus(text, isOk) {
+        const el = document.getElementById('adminStatusMsg');
+        el.className = 'status-msg ' + (isOk ? 'ok' : 'err');
+        el.innerText = text;
+    }
+
+    // Admin: Banla
+    document.getElementById('applyBanBtn').onclick = async () => {
+        if (!isCurrentUserAdmin) return setAdminStatus("Yalnız admin bu əməliyyatı edə bilər!", false);
+        const targetUname = document.getElementById('banTargetSelect').value;
+        const days = Number(document.getElementById('banDaysInput').value);
+
+        if (!targetUname) return setAdminStatus("İstifadəçi seç!", false);
+        if (!days || days < 1) return setAdminStatus("Ən azı 1 gün yaz!", false);
+
+        try {
+            const found = await findUserDocByUsername(targetUname);
+            if (!found) return setAdminStatus("İstifadəçi tapılmadı!", false);
+
+            const bannedUntil = Date.now() + days * 24 * 60 * 60 * 1000;
+            await updateDoc(doc(db, "users", found.uid), { bannedUntil });
+            setAdminStatus(`✅ @${found.uname} istifadəçisi ${days} günlük banlandı.`, true);
+        } catch (e) {
+            setAdminStatus("Xəta: " + e.message, false);
+        }
+    };
+
+    // Admin: Banı aç
+    document.getElementById('removeBanBtn').onclick = async () => {
+        if (!isCurrentUserAdmin) return setAdminStatus("Yalnız admin bu əməliyyatı edə bilər!", false);
+        const targetUname = document.getElementById('banTargetSelect').value;
+        if (!targetUname) return setAdminStatus("İstifadəçi seç!", false);
+
+        try {
+            const found = await findUserDocByUsername(targetUname);
+            if (!found) return setAdminStatus("İstifadəçi tapılmadı!", false);
+
+            await updateDoc(doc(db, "users", found.uid), { bannedUntil: 0 });
+            setAdminStatus(`✅ @${found.uname} istifadəçisinin banı açıldı.`, true);
+        } catch (e) {
+            setAdminStatus("Xəta: " + e.message, false);
+        }
+    };
+
+    // Admin: Onay tik ver / götür
+    async function setUserVerified(verifiedState) {
+        if (!isCurrentUserAdmin) return setAdminStatus("Yalnız admin bu əməliyyatı edə bilər!", false);
+        const raw = document.getElementById('verifyUsernameInput').value;
+        if (!raw.trim()) return setAdminStatus("İstifadəçi adı yaz!", false);
+
+        try {
+            const found = await findUserDocByUsername(raw);
+            if (!found) return setAdminStatus("Bu istifadəçi adı bazada tapılmadı!", false);
+
+            await updateDoc(doc(db, "users", found.uid), { isVerified: verifiedState });
+            setAdminStatus(
+                verifiedState
+                    ? `✅ @${found.uname} istifadəçisinə onaylı tik verildi (img/onay.png).`
+                    : `✅ @${found.uname} istifadəçisindən onaylı tik götürüldü.`,
+                true
+            );
+        } catch (e) {
+            setAdminStatus("Xəta: " + e.message, false);
+        }
+    }
+
+    document.getElementById('giveVerifyBtn').onclick = () => setUserVerified(true);
+    document.getElementById('removeVerifyBtn').onclick = () => setUserVerified(false);
+
+    // Admin: Başqasına admin menyu ver
+    document.getElementById('grantAdminBtn').onclick = async () => {
+        if (!isCurrentUserAdmin) return setAdminStatus("Yalnız admin bu əməliyyatı edə bilər!", false);
+        const raw = document.getElementById('grantAdminUsernameInput').value;
+        if (!raw.trim()) return setAdminStatus("İstifadəçi adı yaz!", false);
+
+        try {
+            const found = await findUserDocByUsername(raw);
+            if (!found) return setAdminStatus("Bu istifadəçi adı bazada tapılmadı!", false);
+
+            await updateDoc(doc(db, "users", found.uid), { isAdmin: true });
+            setAdminStatus(`✅ @${found.uname} istifadəçisinə admin menyu hüququ verildi!`, true);
+        } catch (e) {
+            setAdminStatus("Xəta: " + e.message, false);
+        }
+    };
+
+    // İstifadəçi adı seçimi
     const usernameInput = document.getElementById('newUsernameInput');
     const saveUsernameBtn = document.getElementById('saveUsernameBtn');
 
@@ -501,10 +813,22 @@
                 return;
             }
 
+            const grantAdmin = evaluateAdminStatus(currentUser, val, null);
+            const initialUserDoc = {
+                username: val,
+                email: currentUser.email,
+                isAdmin: grantAdmin,
+                isVerified: false,
+                bannedUntil: 0,
+                createdAt: Date.now()
+            };
+
             await setDoc(doc(db, "usernames", val), { uid: currentUser.uid, createdAt: Date.now() });
-            await setDoc(doc(db, "users", currentUser.uid), { username: val, email: currentUser.email, createdAt: Date.now() });
+            await setDoc(doc(db, "users", currentUser.uid), initialUserDoc);
 
             currentUsername = val;
+            currentUserData = initialUserDoc;
+            isCurrentUserAdmin = grantAdmin;
             saveUsernameBtn.innerText = 'Təsdiqlə və Davam Et';
             renderLoggedInHeader();
             closeModal('usernameModal');
@@ -616,6 +940,10 @@
             loginWithGoogle();
             return;
         }
+        if (isBannedNow(currentUserData)) {
+            alert(`Hesabın banlanıb! Qalan müddət: ${formatBanRemaining(currentUserData.bannedUntil)}`);
+            return;
+        }
         if (!currentUsername) {
             openModal('usernameModal');
             return;
@@ -635,12 +963,14 @@
             errEl.innerText = 'Əvvəlcə Google ilə giriş et!';
             return;
         }
-
+        if (isBannedNow(currentUserData)) {
+            errEl.innerText = `Banlısan! Qalan müddət: ${formatBanRemaining(currentUserData.bannedUntil)}`;
+            return;
+        }
         if (!title || !description || !price || !whatsapp) {
             errEl.innerText = 'Bütün xanaları doldurun!';
             return;
         }
-
         if (selectedImagesBase64.length > MAX_IMAGES) {
             errEl.innerText = `Maksimum ${MAX_IMAGES} şəkil seçilə bilər!`;
             return;
@@ -679,7 +1009,6 @@
         }
     };
 
-    // Elan sahibini yoxlayaraq silmə funksiyası
     async function deleteOwnListing(docId) {
         if (!currentUser) {
             alert('Silmək üçün əvvəlcə giriş etməlisən!');
@@ -694,7 +1023,6 @@
             return;
         }
 
-        // Sahiblik yoxlanışı: yalnız elanı paylaşan UID silə bilər
         if (snap.data().userId !== currentUser.uid) {
             alert('Bu elan sənə aid deyil — yalnız öz elanını silə bilərsən!');
             return;
@@ -710,7 +1038,6 @@
         }
     }
 
-    // Axtarış motoru
     const searchInput = document.getElementById('globalSearchInput');
     searchInput.oninput = () => {
         searchQuery = searchInput.value.trim().toLowerCase().replace(/^@/, '');
@@ -723,7 +1050,6 @@
         renderListings();
     };
 
-    // Kataloq seçimi
     document.querySelectorAll('.cat-btn').forEach(btn => {
         btn.onclick = () => {
             selectedCategory = btn.dataset.cat;
@@ -788,7 +1114,12 @@
                     <div>
                         <div class="price">${item.price} ₼</div>
                         <div class="seller-row">
-                            <span><i class="fa-solid fa-store"></i> Satıcı: <span class="seller-link" data-seller="${escapeHtml(item.username)}">@${escapeHtml(item.username)}</span></span>
+                            <span>
+                                <i class="fa-solid fa-store"></i> Satıcı:
+                                <span class="seller-link" data-seller="${escapeHtml(item.username)}">
+                                    @${escapeHtml(item.username)} ${verifiedBadgeHtml(item.username)}
+                                </span>
+                            </span>
                         </div>
                         <div class="card-actions">
                             <button class="btn-inspect" data-elan="${escapeHtml(item.elan_id)}"><i class="fa-solid fa-eye"></i> İncələ</button>
@@ -852,7 +1183,7 @@
         document.getElementById('insId').innerText = `ID: ${item.elan_id}`;
         document.getElementById('insTitle').innerText = item.title;
         document.getElementById('insPrice').innerText = `${item.price} ₼`;
-        document.getElementById('insSeller').innerText = `Satıcı: @${item.username}`;
+        document.getElementById('insSeller').innerHTML = `Satıcı: @${escapeHtml(item.username)} ${verifiedBadgeHtml(item.username)}`;
         document.getElementById('insDesc').innerText = item.description;
 
         const wpMsg = encodeURIComponent(`Salam! BerksStore-da "${item.title}" (Elan ID: ${item.elan_id}) elanınızla maraqlanıram.`);
